@@ -9,7 +9,11 @@ import { useTheme } from "../context/ThemeContext";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  onLanguageChanged: (lang: 'en' | 'es') => void;
+};
+
+export const Header: React.FC<HeaderProps> = ({ onLanguageChanged }) => {
   const { darkMode, toggleTheme } = useTheme();
   const [selectedLanguage, setSelectedLanguage] = useState<'en' | 'es'>('en');
   const { t, i18n } = useTranslation();
@@ -22,6 +26,7 @@ export const Header: React.FC = () => {
   const handleChangeLanguage = (language: 'en' | 'es') => {
     setSelectedLanguage(language);
     i18n.changeLanguage(language);
+    onLanguageChanged(language);
   };
 
   const getCurrentLanguageSvg = (): string => {

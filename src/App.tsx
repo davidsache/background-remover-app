@@ -6,11 +6,13 @@ import { Preload } from './components/Preload';
 import { useEffect, useState } from 'react';
 import { STORED_THEME_NAME } from './constants/storedValues';
 import { ThemeContext } from './context/ThemeContext';
+import { useTranslation } from 'react-i18next';
 import './App.css'
 
 function App() {
   const [showPreload, setShowPreload] = useState<boolean>(true);
   const [darkMode, setDarkMode] = useState<boolean>(false);
+  const { i18n } = useTranslation(); 
 
   useEffect(() => {
     const storedTheme = localStorage.getItem(STORED_THEME_NAME);
@@ -25,7 +27,13 @@ function App() {
     else {
       document.documentElement.classList.remove('dark');
     }
+
+    document.title = i18n.resolvedLanguage === 'es' ? 'Borrador de fondos' : 'Background Remover';
   }, []);
+
+  const onLanguageChange = (language: 'en' | 'es') => {
+    document.title = language === 'en' ? 'Background Remover' : 'Borrador de fondos';
+  };
 
   const toggleTheme = () => {
     const nextDark = !darkMode;
@@ -45,7 +53,7 @@ function App() {
     <ThemeContext.Provider value={{ darkMode, toggleTheme }}>
       <ModalProvider>
         <div className="min-h-screen dark:bg-neutral-900 dark:text-neutral-100 bg-neutral-200 text-neutral-800 p-8 flex flex-col items-center">
-          <Header/>
+          <Header onLanguageChanged={onLanguageChange}/>
           {showPreload && <Preload preloadFinished={() => setShowPreload(false)}/>}
           <Settings/>
           <ImageProcessor/>
